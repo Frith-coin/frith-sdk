@@ -14,6 +14,9 @@ tool. Not independently audited.
 
 ## Take and send payments
 
+Download it from [Releases](https://github.com/Frith-coin/frith-sdk/releases), unpack it and keep the
+files together.
+
     frith-sdk init shop                      make a wallet; write down its 36 words
     frith-node --datadir shop                run its node
     frith-sdk ctl shop address               address to be paid at
