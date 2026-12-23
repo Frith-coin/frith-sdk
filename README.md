@@ -26,6 +26,35 @@ files together.
 
 The wallet password is read from `FRITH_PASSWORD`.
 
+Put `json` before a command to get an answer a program can read. Each received payment has its
+amount, its number of blocks and `final`. Wait for `final` before you deliver: it is true after ten
+blocks, or more for a large amount.
+
+One payment can spend two received amounts. If a larger one is refused, join them first:
+
+    frith-sdk ctl shop join 500              pay small amounts together until 500 can be spent
+    frith-sdk ctl shop json join 500         after the next block, again until "sent" is empty
+
+## Give programs only what they need
+
+The node's folder holds three control keys. Copy one of them, with `control.txt` and `network.txt`,
+to the program that uses it.
+
+| Key | Allows |
+|---|---|
+| `control-read.seed` | reading only |
+| `control-wallet.seed` | reading and paying, within the limits you set |
+| `control.seed` | everything |
+
+## For exchanges
+
+- One wallet for all customers. Each gets an address with a number, and deposits name it.
+- Deposits show which exchange wallet paid. Nobody else can see that.
+- Pay up to fifteen withdrawals in one transaction, and sign on a computer that is offline.
+- `frith-sdk mesh` serves the Mesh (Rosetta) API over Tor.
+
+[EXCHANGE_INTEGRATION.md](https://github.com/Frith-coin/frith-node/blob/main/docs/EXCHANGE_INTEGRATION.md) explains each step.
+
 ## Sign offline
 
     frith-sdk watch cold hot                                   hot can see but not spend
@@ -46,8 +75,7 @@ let signed = signer.sign(reviewed.authorize(code)?)?;
 node.submit(&signed).await?;
 ```
 
-More in [SDK.md](https://github.com/Frith-coin/frith-node/blob/main/docs/SDK.md) and, for exchanges,
-[EXCHANGE_INTEGRATION.md](https://github.com/Frith-coin/frith-node/blob/main/docs/EXCHANGE_INTEGRATION.md).
+More in [SDK.md](https://github.com/Frith-coin/frith-node/blob/main/docs/SDK.md).
 
 ## Report a problem
 

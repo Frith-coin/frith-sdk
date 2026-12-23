@@ -321,6 +321,19 @@ impl Node {
     pub async fn submit(&self, tx: &Proven) -> Result<String> {
         sent(&self.command(&["submit", &hex(&tx.bytes())]).await?)
     }
+    /// Pays received amounts of this node's wallet together, so that one payment can then
+    /// spend `amount`, and returns the ids. A payment spends two of them at most. Call it
+    /// again after each block until it sends nothing.
+    pub async fn join(&self, amount: u64) -> Result<Vec<String>> {
+        let v = self.command(&["join", &coins(amount)]).await?;
+        let ids = v.get("sent").and_then(Value::as_array);
+        let ids = ids.ok_or(Error::Invalid("the node did not say what it sent"))?;
+        Ok(ids
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_string)
+            .collect())
+    }
     /// Frees notes held by plans that will not be signed, and says how many.
     pub async fn release(&self) -> Result<u64> {
         let v = self.command(&["release"]).await?;
