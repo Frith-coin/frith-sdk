@@ -93,8 +93,11 @@ pub struct Status {
     pub height: u64,
     pub network: String,
     pub min_fee: u64,
-    /// What this node's wallet pays now: more than the minimum while blocks are full.
+    /// What this node's wallet pays now: more than the minimum while blocks are full, but
+    /// never more than 50 times it.
     pub suggested_fee: u64,
+    /// The fee that goes ahead of everything waiting now. Others can still offer more.
+    pub next_fee: u64,
     /// False for a watch-only wallet, whose payments are signed by a [`Signer`].
     pub can_sign: bool,
     /// Slow mining, competing branches and other conditions that call for more care.
@@ -135,6 +138,24 @@ pub struct Sent {
     /// What left the wallet besides the fee; 0 for a payment to itself.
     pub amount: u64,
     pub fee: u64,
+}
+/// A payment the node's wallet made that no block has yet. Amounts are in base units.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Sending {
+    pub tx: String,
+    /// None for a payment planned before the node restarted and signed elsewhere, which
+    /// [`Node::plan_faster`] cannot make again.
+    pub amount: Option<u64>,
+    pub fee: u64,
+    /// When it was made (unix time).
+    pub time: u64,
+    /// It publishes the wallet's address.
+    pub publishes: bool,
+    /// `waiting` for a block; `held` in the wallet until the network has room; or
+    /// `dropped`, when no block took it and its coins are spendable again.
+    pub state: String,
+    /// For `waiting`: full blocks of payments that offer as much or more.
+    pub blocks_before: Option<u64>,
 }
 /// What a node knows about an address.
 #[derive(Clone, Debug, Deserialize)]
@@ -247,6 +268,10 @@ impl Node {
     pub async fn sent(&self, height: u64) -> Result<Vec<Sent>> {
         self.typed(&["sent", &height.to_string()]).await
     }
+    /// Payments the node's wallet made that no block has yet, oldest first.
+    pub async fn sending(&self) -> Result<Vec<Sending>> {
+        self.typed(&["sending"]).await
+    }
     pub async fn validate(&self, address: &str) -> Result<Validation> {
         self.typed(&["validate", address]).await
     }
@@ -260,6 +285,18 @@ impl Node {
         let words = plan_words(payments);
         let refs: Vec<&str> = words.iter().map(String::as_str).collect();
         self.planned(&refs).await
+    }
+    /// [`Node::plan`] with a fee of the caller's choice, such as [`Status::next_fee`].
+    pub async fn plan_with_fee(&self, payments: &[(&str, u64)], fee: u64) -> Result<Unsigned> {
+        let mut words = plan_words(payments);
+        words.extend(["fee".to_string(), coins(fee)]);
+        let refs: Vec<&str> = words.iter().map(String::as_str).collect();
+        self.planned(&refs).await
+    }
+    /// Plans a payment from [`Node::sending`] again, at a fee that gets it into the next
+    /// block. Both spend the same coins, so only one of the two can ever count.
+    pub async fn plan_faster(&self, tx: &str) -> Result<Unsigned> {
+        self.planned(&["request", "faster", tx]).await
     }
     async fn planned(&self, words: &[&str]) -> Result<Unsigned> {
         let v = self.command(words).await?;
@@ -279,7 +316,8 @@ impl Node {
     pub async fn plan_publish(&self) -> Result<Unsigned> {
         self.planned(&["request", "publish"]).await
     }
-    /// Broadcasts a signed transaction and returns its id.
+    /// Broadcasts a signed transaction and returns its id. While the network is full it
+    /// waits in the node, which sends it as soon as there is room; [`Node::sending`] tells.
     pub async fn submit(&self, tx: &Proven) -> Result<String> {
         sent(&self.command(&["submit", &hex(&tx.bytes())]).await?)
     }
