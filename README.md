@@ -46,6 +46,19 @@ to the program that uses it.
 | `control-wallet.seed` | reading and paying, within the limits you set |
 | `control.seed` | everything |
 
+Set the limit in `control-wallet.limit`, beside the keys. `50 24` means at most 50 coins in 24 hours.
+
+## What protects a payment
+
+- `pay` sends nothing. It checks the payment against every rule of the network and shows the address,
+  the amount, the fee and a code. Only `confirm` with this code sends it, within ten minutes.
+- It says when an address was never paid before, or only looks like one that was.
+- `frith-sdk ctl shop address new` makes another address. Nobody can tell that two of them belong to
+  the same wallet.
+- Commands need a control key, and the Mesh API refuses requests that come from a web page.
+- Every connection to another computer goes through Tor, with post-quantum encryption inside. Where Tor is
+  blocked, it uses the bridges in `bridges.txt`.
+
 ## For exchanges
 
 - One wallet for all customers. Each gets an address with a number, and deposits name it.
