@@ -90,6 +90,11 @@ node.submit(&signed).await?;
 
 More in [SDK.md](https://github.com/Frith-coin/frith-node/blob/main/docs/SDK.md).
 
+## Update
+
+Stop the node, copy the files of the new download over the old ones and start it again. Folders such as
+`shop` hold your wallets, so leave them as they are.
+
 ## Report a problem
 
 Open an [issue](https://github.com/Frith-coin/frith-sdk/issues). Say what you did, what happened and
