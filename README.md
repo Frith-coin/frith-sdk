@@ -1,6 +1,15 @@
 # frith-sdk
 
-A Rust library and a command-line tool for building on Frith. Not independently audited.
+Build a shop, a payment service or an exchange on Frith. It is a Rust library and a command-line
+tool. Not independently audited.
+
+- Take payments and see when each one is final.
+- Pay one person, or fifteen in one transaction.
+- Give every customer their own deposit address.
+- Keep the key that spends on a computer that is never online.
+- Give a program a key that can only read, or one with a spending limit.
+- Connect standard exchange tools through the Mesh (Rosetta) API.
+
 `frith-sdk --help` lists every command.
 
 ## Take and send payments
