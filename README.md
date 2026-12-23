@@ -49,6 +49,13 @@ node.submit(&signed).await?;
 More in [SDK.md](https://github.com/Frith-coin/frith-node/blob/main/docs/SDK.md) and, for exchanges,
 [EXCHANGE_INTEGRATION.md](https://github.com/Frith-coin/frith-node/blob/main/docs/EXCHANGE_INTEGRATION.md).
 
+## Report a problem
+
+Open an [issue](https://github.com/Frith-coin/frith-sdk/issues). Say what you did, what happened and
+which system you use. Never post your secret words, your password, `wallet.key` or a `.seed`
+file. Report security problems privately, on the
+[Security](https://github.com/Frith-coin/frith-sdk/security) tab.
+
 ## Build
 
 ```sh
