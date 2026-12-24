@@ -1518,8 +1518,8 @@ dependencies = [
 
 [[package]]
 name = "frith-argon"
-version = "0.1.2"
-source = "git+https://github.com/Frith-coin/frith-node?rev=b465483a6409b717f85767b462c5db02f718ffc5#b465483a6409b717f85767b462c5db02f718ffc5"
+version = "0.1.3"
+source = "git+https://github.com/Frith-coin/frith-node?rev=4a67c406772e8bd040b27da7350e92ddbc1c0053#4a67c406772e8bd040b27da7350e92ddbc1c0053"
 dependencies = [
  "argon2",
  "blake2",
@@ -1527,16 +1527,16 @@ dependencies = [
 
 [[package]]
 name = "frith-autolykos"
-version = "0.1.2"
-source = "git+https://github.com/Frith-coin/frith-node?rev=b465483a6409b717f85767b462c5db02f718ffc5#b465483a6409b717f85767b462c5db02f718ffc5"
+version = "0.1.3"
+source = "git+https://github.com/Frith-coin/frith-node?rev=4a67c406772e8bd040b27da7350e92ddbc1c0053#4a67c406772e8bd040b27da7350e92ddbc1c0053"
 dependencies = [
  "blake2",
 ]
 
 [[package]]
 name = "frith-core"
-version = "0.1.2"
-source = "git+https://github.com/Frith-coin/frith-node?rev=b465483a6409b717f85767b462c5db02f718ffc5#b465483a6409b717f85767b462c5db02f718ffc5"
+version = "0.1.3"
+source = "git+https://github.com/Frith-coin/frith-node?rev=4a67c406772e8bd040b27da7350e92ddbc1c0053#4a67c406772e8bd040b27da7350e92ddbc1c0053"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -1561,8 +1561,8 @@ dependencies = [
 
 [[package]]
 name = "frith-gpu"
-version = "0.1.2"
-source = "git+https://github.com/Frith-coin/frith-node?rev=b465483a6409b717f85767b462c5db02f718ffc5#b465483a6409b717f85767b462c5db02f718ffc5"
+version = "0.1.3"
+source = "git+https://github.com/Frith-coin/frith-node?rev=4a67c406772e8bd040b27da7350e92ddbc1c0053#4a67c406772e8bd040b27da7350e92ddbc1c0053"
 dependencies = [
  "frith-autolykos",
  "pollster",
@@ -1571,8 +1571,8 @@ dependencies = [
 
 [[package]]
 name = "frith-node"
-version = "0.1.2"
-source = "git+https://github.com/Frith-coin/frith-node?rev=b465483a6409b717f85767b462c5db02f718ffc5#b465483a6409b717f85767b462c5db02f718ffc5"
+version = "0.1.3"
+source = "git+https://github.com/Frith-coin/frith-node?rev=4a67c406772e8bd040b27da7350e92ddbc1c0053#4a67c406772e8bd040b27da7350e92ddbc1c0053"
 dependencies = [
  "argon2",
  "arti-client",
@@ -1600,8 +1600,8 @@ dependencies = [
 
 [[package]]
 name = "frith-randomx"
-version = "0.1.2"
-source = "git+https://github.com/Frith-coin/frith-node?rev=b465483a6409b717f85767b462c5db02f718ffc5#b465483a6409b717f85767b462c5db02f718ffc5"
+version = "0.1.3"
+source = "git+https://github.com/Frith-coin/frith-node?rev=4a67c406772e8bd040b27da7350e92ddbc1c0053#4a67c406772e8bd040b27da7350e92ddbc1c0053"
 dependencies = [
  "aes",
  "argon2",
@@ -1610,7 +1610,7 @@ dependencies = [
 
 [[package]]
 name = "frith-sdk"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "frith-core",
  "frith-node",
@@ -1621,8 +1621,8 @@ dependencies = [
 
 [[package]]
 name = "frith-shield"
-version = "0.1.2"
-source = "git+https://github.com/Frith-coin/frith-node?rev=b465483a6409b717f85767b462c5db02f718ffc5#b465483a6409b717f85767b462c5db02f718ffc5"
+version = "0.1.3"
+source = "git+https://github.com/Frith-coin/frith-node?rev=4a67c406772e8bd040b27da7350e92ddbc1c0053#4a67c406772e8bd040b27da7350e92ddbc1c0053"
 dependencies = [
  "getrandom 0.4.4",
  "p3-air",
