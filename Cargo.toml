@@ -1,6 +1,6 @@
 [package]
 name = "frith-sdk"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 rust-version = "1.93"
 license = "MIT"
@@ -8,14 +8,14 @@ publish = false
 description = "Typed payments, signing and node access for applications"
 
 [dependencies]
-frith-core = { git = "https://github.com/Frith-coin/frith-node", rev = "2d488b4c163daadd8f55841ef2d8ce0aa2dd3e2f" }
-frith-node = { git = "https://github.com/Frith-coin/frith-node", rev = "2d488b4c163daadd8f55841ef2d8ce0aa2dd3e2f" }
+frith-core = { git = "https://github.com/Frith-coin/frith-node", rev = "7eeebe8b4f91f5c16b2e120865ceff87cf2325da" }
+frith-node = { git = "https://github.com/Frith-coin/frith-node", rev = "7eeebe8b4f91f5c16b2e120865ceff87cf2325da" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "=1.0.157"
 tokio = { version = "1.55", features = ["macros", "rt-multi-thread"] }
 
 [dev-dependencies]
-frith-node = { git = "https://github.com/Frith-coin/frith-node", rev = "2d488b4c163daadd8f55841ef2d8ce0aa2dd3e2f", features = ["local-test"] }
+frith-node = { git = "https://github.com/Frith-coin/frith-node", rev = "7eeebe8b4f91f5c16b2e120865ceff87cf2325da", features = ["local-test"] }
 tokio = { version = "1.55", features = ["macros", "rt-multi-thread"] }
 
 [profile.release]
