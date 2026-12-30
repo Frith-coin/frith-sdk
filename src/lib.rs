@@ -96,7 +96,8 @@ pub struct Status {
     /// What this node's wallet pays now: more than the minimum while blocks are full, but
     /// never more than 50 times it.
     pub suggested_fee: u64,
-    /// The fee that goes ahead of everything waiting now. Others can still offer more.
+    /// The fee that puts a payment in the next block if nobody offers more meanwhile: the
+    /// minimum unless a whole block of payments is already waiting.
     pub next_fee: u64,
     /// False for a watch-only wallet, whose payments are signed by a [`Signer`].
     pub can_sign: bool,
@@ -179,12 +180,14 @@ pub struct Validation {
 pub struct PoolTerms {
     /// Parts per million.
     pub fee_ppm: u32,
-    /// `PpsPlus` or `Pplns`.
+    /// `PpsPlus`, `Pplns` or `Solo`.
     pub scheme: String,
     /// Recent shares that divide a reward (PPLNS) or its fees (PPS+).
     pub window: u32,
     /// Owner code the fee is paid to.
     pub operator: String,
+    /// Shares are this many doublings easier than a block; none from a node before 0.1.5.
+    pub ease: Option<u32>,
 }
 /// New terms a pool has announced, and when they apply (unix time).
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -318,6 +321,8 @@ impl Node {
     }
     /// Broadcasts a signed transaction and returns its id. While the network is full it
     /// waits in the node, which sends it as soon as there is room; [`Node::sending`] tells.
+    /// The answer to the same `submit` by [`Node::command`] has a `warning` when the node
+    /// could not save its record of the payment, which a restart would then forget.
     pub async fn submit(&self, tx: &Proven) -> Result<String> {
         sent(&self.command(&["submit", &hex(&tx.bytes())]).await?)
     }
@@ -327,12 +332,9 @@ impl Node {
     pub async fn join(&self, amount: u64) -> Result<Vec<String>> {
         let v = self.command(&["join", &coins(amount)]).await?;
         let ids = v.get("sent").and_then(Value::as_array);
-        let ids = ids.ok_or(Error::Invalid("the node did not say what it sent"))?;
-        Ok(ids
-            .iter()
-            .filter_map(Value::as_str)
-            .map(str::to_string)
-            .collect())
+        let text = |id: &Value| id.as_str().map(str::to_string);
+        ids.and_then(|ids| ids.iter().map(text).collect())
+            .ok_or(Error::Invalid("the node did not say what it sent"))
     }
     /// Frees notes held by plans that will not be signed, and says how many.
     pub async fn release(&self) -> Result<u64> {
@@ -501,7 +503,11 @@ impl Signer {
             .ok_or(Error::Invalid("wrong password or damaged wallet"))?;
         Self::new(secrets, params)
     }
+    /// Refuses a watch-only copy, which has no key to sign with.
     pub fn new(secrets: Secrets, params: Params) -> Result<Self> {
+        if secrets.spend.is_none() {
+            return Err(WalletError::KeyMissing.into());
+        }
         let address = secrets.address()?;
         let wallet = Wallet::new(secrets, &params)?;
         Ok(Self {
@@ -539,6 +545,27 @@ mod tests {
         let sent = ["request", "pay-many", "frx1a", "0.25000000", "frx1b"];
         assert_eq!(words[..5], sent);
         assert_eq!(words[5], "3.00000001");
+    }
+    #[test]
+    fn a_watch_only_copy_is_no_signer() {
+        let (full, p) = (Secrets::generate(), Params::test([Hash::ZERO; 3]));
+        let refused = Signer::new(full.watch_only(), p.clone()).err();
+        assert!(matches!(
+            refused,
+            Some(Error::Wallet(WalletError::KeyMissing))
+        ));
+        assert!(Signer::new(full, p).is_ok());
+    }
+    /// A node before this field was added still answers.
+    #[test]
+    fn pool_terms_are_read_with_and_without_the_share_difficulty() {
+        let mut terms = serde_json::json!({
+            "fee_ppm": 0, "scheme": "Solo", "window": 1, "operator": "aa",
+        });
+        let read = |v: &Value| serde_json::from_value::<PoolTerms>(v.clone()).unwrap();
+        assert_eq!(read(&terms).ease, None);
+        terms["ease"] = 6.into();
+        assert_eq!(read(&terms).ease, Some(6));
     }
     /// The answer as `docs/EXCHANGE_INTEGRATION.md` gives it.
     #[test]
